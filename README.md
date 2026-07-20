@@ -76,7 +76,7 @@ The project is currently under active development.
 - [x] Python 3.10 development environment
 - [x] CommonRoad installation
 - [x] Professional repository structure
-- [ ] Scenario loading and visualization
+- [x] Scenario loading and visualization
 - [ ] Planning-problem parsing
 - [ ] Lanelet-graph extraction
 - [ ] Breadth-First Search
