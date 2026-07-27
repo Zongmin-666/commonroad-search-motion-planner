@@ -4,10 +4,10 @@ from collections.abc import Sequence
 from pathlib import Path
 
 import numpy as np
-from matplotlib import pyplot as plt
 from commonroad.planning.planning_problem import PlanningProblem
 from commonroad.scenario.scenario import Scenario
 from commonroad.visualization.mp_renderer import MPRenderer
+from matplotlib import pyplot as plt
 
 
 def save_lanelet_route_visualization(
@@ -56,7 +56,7 @@ def save_lanelet_route_visualization(
     destination = Path(output_path).expanduser().resolve()
     destination.parent.mkdir(parents=True, exist_ok=True)
 
-    renderer = MPRenderer(figsize=(14, 10))
+    renderer = MPRenderer(figsize=(12, 14))
 
     scenario.draw(renderer)
     planning_problem.draw(renderer)
@@ -77,42 +77,47 @@ def save_lanelet_route_visualization(
         axis.plot(
             center_vertices[:, 0],
             center_vertices[:, 1],
-            linewidth=4,
+            linewidth=6,
+            color="red",
+            solid_capstyle="round",
+            label="BFS route" if route_index == 1 else None,
+            zorder=30,
         )
 
         midpoint = center_vertices[
             len(center_vertices) // 2
         ]
 
+        vertical_offset = 7 if route_index % 2 else -16
+
         axis.annotate(
-            f"{route_index}: {lanelet_id}",
+            str(route_index),
             xy=(midpoint[0], midpoint[1]),
-            xytext=(4, 4),
+            xytext=(6, vertical_offset),
             textcoords="offset points",
-            fontsize=8,
+            fontsize=9,
+            fontweight="bold",
+            color="red",
+            horizontalalignment="center",
+            verticalalignment="center",
+            bbox={
+                "boxstyle": "round,pad=0.25",
+                "facecolor": "white",
+                "edgecolor": "red",
+                "alpha": 0.9,
+            },
+            zorder=31,
         )
-
-    initial_position = np.asarray(
-        planning_problem.initial_state.position,
-        dtype=float,
-    ).reshape(-1)
-
-    axis.scatter(
-        initial_position[0],
-        initial_position[1],
-        s=80,
-        marker="o",
-        label="Initial state",
-        zorder=10,
-    )
 
     axis.set_title(
         "Breadth-First Search Lanelet Route\n"
-        f"Scenario: {scenario.scenario_id}"
+        f"Scenario: {scenario.scenario_id}",
+        fontsize=16,
     )
+
     axis.set_aspect("equal", adjustable="box")
-    axis.legend()
     axis.margins(0.05)
+    axis.legend(loc="upper right")
 
     figure = plt.gcf()
     figure.savefig(
