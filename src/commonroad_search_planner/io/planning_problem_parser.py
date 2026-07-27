@@ -144,3 +144,59 @@ def extract_lanelet_topology(
         )
 
     return topology
+
+
+def extract_goal_lanelet_ids(
+    scenario: Scenario,
+    planning_problem: PlanningProblem,
+) -> tuple[int, ...]:
+    """Extract all lanelet IDs intersecting the goal region.
+
+    The function first uses lanelet IDs stored directly in the
+    CommonRoad goal definition. It then additionally checks the
+    geometric goal occupancy against the lanelet network.
+
+    Raises:
+        ValueError:
+            If the goal region cannot be matched to any lanelet.
+    """
+    goal_lanelet_ids: set[int] = set()
+
+    stored_goal_lanelets = (
+        planning_problem.goal.lanelets_of_goal_position
+    )
+
+    if stored_goal_lanelets is not None:
+        for lanelet_ids in stored_goal_lanelets.values():
+            goal_lanelet_ids.update(
+                int(lanelet_id)
+                for lanelet_id in lanelet_ids
+            )
+
+    for goal_state in planning_problem.goal.state_list:
+        goal_position = getattr(
+            goal_state,
+            "position",
+            None,
+        )
+
+        if goal_position is None:
+            continue
+
+        matching_lanelets = (
+            scenario.lanelet_network.find_lanelet_by_occupancy(
+                goal_position
+            )
+        )
+
+        goal_lanelet_ids.update(
+            int(lanelet_id)
+            for lanelet_id in matching_lanelets
+        )
+
+    if not goal_lanelet_ids:
+        raise ValueError(
+            "The goal region could not be matched to any lanelet."
+        )
+
+    return tuple(sorted(goal_lanelet_ids))
