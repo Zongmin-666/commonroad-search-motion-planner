@@ -77,7 +77,7 @@ The project is currently under active development.
 - [x] CommonRoad installation
 - [x] Professional repository structure
 - [x] Scenario loading and visualization
-- [ ] Planning-problem parsing
+- [x] Planning-problem parsing
 - [ ] Lanelet-graph extraction
 - [ ] Breadth-First Search
 - [ ] Uniform-Cost Search
