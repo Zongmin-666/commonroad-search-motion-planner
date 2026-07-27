@@ -78,15 +78,33 @@ The project is currently under active development.
 - [x] Professional repository structure
 - [x] Scenario loading and visualization
 - [x] Planning-problem parsing
-- [ ] Lanelet-graph extraction
-- [ ] Breadth-First Search
-- [ ] Uniform-Cost Search
-- [ ] A* Search
-- [ ] Custom heuristic functions
+- [x] Lanelet-graph extraction
+- [x] Breadth-First Search
+- [x] Uniform-Cost Search
+- [x] A* Search
+- [x] Custom heuristic functions
 - [ ] Motion-primitive integration
 - [ ] Collision checking
 - [ ] Benchmark experiments
 - [ ] Planning animation and final demonstration
+
+## Search Algorithm Comparison
+
+The implemented search algorithms were evaluated on the
+`USA_Peach-2_1_T-1` CommonRoad scenario.
+
+| Algorithm | Lanelets | Weighted Cost | Expanded Nodes |
+|-----------|---------:|--------------:|---------------:|
+| BFS       | 10       | 142.10        | 26             |
+| UCS       | 10       | 136.01        | 28             |
+| A*        | 10       | 136.01        | 27             |
+
+BFS minimizes the number of graph transitions, whereas UCS and
+A* minimize the defined lanelet-level weighted cost. A* found the
+same minimum-cost route as UCS while expanding one fewer node.
+
+![Search algorithm comparison](results/figures/search_algorithm_comparison.png)
+
 
 ## Repository Structure
 
