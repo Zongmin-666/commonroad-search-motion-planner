@@ -1,11 +1,9 @@
-"""Plan and visualize a lanelet-level route using BFS."""
+"""Plan and visualize a lanelet route using breadth-first search."""
 
-import argparse
 from pathlib import Path
 
 from commonroad_search_planner.graph.lanelet_graph import (
     build_lanelet_graph,
-    validate_lanelet_graph,
 )
 from commonroad_search_planner.io.planning_problem_parser import (
     extract_goal_lanelet_ids,
@@ -26,14 +24,14 @@ from commonroad_search_planner.visualization.lanelet_route_visualizer import (
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
-DEFAULT_SCENARIO_PATH = (
+SCENARIO_PATH = (
     PROJECT_ROOT
     / "data"
     / "scenarios"
     / "USA_Peach-2_1_T-1.xml"
 )
 
-DEFAULT_OUTPUT_PATH = (
+OUTPUT_PATH = (
     PROJECT_ROOT
     / "results"
     / "figures"
@@ -41,47 +39,10 @@ DEFAULT_OUTPUT_PATH = (
 )
 
 
-def parse_arguments() -> argparse.Namespace:
-    """Parse command-line arguments."""
-    parser = argparse.ArgumentParser(
-        description=(
-            "Run breadth-first search on a CommonRoad "
-            "lanelet graph."
-        )
-    )
-
-    parser.add_argument(
-        "--scenario",
-        type=Path,
-        default=DEFAULT_SCENARIO_PATH,
-        help="Path to the CommonRoad XML scenario.",
-    )
-
-    parser.add_argument(
-        "--output",
-        type=Path,
-        default=DEFAULT_OUTPUT_PATH,
-        help="Path of the generated route visualization.",
-    )
-
-    parser.add_argument(
-        "--successors-only",
-        action="store_true",
-        help=(
-            "Use only successor connections and disable "
-            "same-direction lane-change edges."
-        ),
-    )
-
-    return parser.parse_args()
-
-
 def main() -> None:
-    """Run lanelet-level breadth-first search."""
-    arguments = parse_arguments()
-
+    """Run BFS and save the resulting lanelet route."""
     scenario, planning_problem_set = load_scenario(
-        arguments.scenario
+        SCENARIO_PATH
     )
 
     planning_problem = get_first_planning_problem(
@@ -102,10 +63,8 @@ def main() -> None:
 
     graph = build_lanelet_graph(
         topology,
-        include_lane_changes=not arguments.successors_only,
+        include_lane_changes=True,
     )
-
-    validate_lanelet_graph(graph)
 
     result = breadth_first_search(
         graph=graph,
@@ -113,32 +72,33 @@ def main() -> None:
         goal_ids=goal_lanelet_ids,
     )
 
-    print("\nLanelet-Level BFS")
-    print("=================")
-    print(f"Scenario:       {scenario.scenario_id}")
-    print(
-        f"Start lanelets: {planning_summary.initial_lanelet_ids}"
-    )
-    print(f"Goal lanelets:  {goal_lanelet_ids}")
-    print(f"Graph nodes:    {len(graph)}")
-    print(f"Expanded nodes: {result.expanded_nodes}")
-    print(f"Visited nodes:  {result.visited_nodes}")
-
     if result.path is None:
-        print("BFS route:      No reachable route found")
-        return
-
-    print(f"BFS route:      {result.path}")
-    print(f"Route length:   {len(result.path)} lanelets")
+        raise RuntimeError(
+            "Breadth-first search could not find a route."
+        )
 
     output_path = save_lanelet_route_visualization(
-        scenario=scenario,
-        planning_problem=planning_problem,
-        route=result.path,
-        output_path=arguments.output,
+        scenario,
+        planning_problem,
+        result.path,
+        OUTPUT_PATH,
+        algorithm_name="Breadth-First Search",
+        route_color="red",
     )
 
-    print(f"Visualization:  {output_path}")
+    print("\nBreadth-First Search Result")
+    print("===========================")
+    print(f"Scenario:         {scenario.scenario_id}")
+    print(
+        "Start lanelets:   "
+        f"{planning_summary.initial_lanelet_ids}"
+    )
+    print(f"Goal lanelets:    {goal_lanelet_ids}")
+    print(f"BFS route:        {result.path}")
+    print(f"Lanelet count:    {len(result.path)}")
+    print(f"Expanded nodes:   {result.expanded_nodes}")
+    print(f"Visited nodes:    {result.visited_nodes}")
+    print(f"Saved figure:     {output_path}")
 
 
 if __name__ == "__main__":

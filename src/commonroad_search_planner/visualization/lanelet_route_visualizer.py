@@ -15,6 +15,9 @@ def save_lanelet_route_visualization(
     planning_problem: PlanningProblem,
     route: Sequence[int],
     output_path: str | Path,
+    *,
+    algorithm_name: str = "Lanelet Route",
+    route_color: str = "red",
 ) -> Path:
     """Draw a CommonRoad scenario and highlight a lanelet route.
 
@@ -27,6 +30,10 @@ def save_lanelet_route_visualization(
             Ordered sequence of lanelet IDs.
         output_path:
             PNG file to which the visualization is written.
+        algorithm_name:
+            Name displayed in the figure title and legend.
+        route_color:
+            Matplotlib-compatible color used for the route.
 
     Returns:
         Absolute path of the generated image.
@@ -64,7 +71,10 @@ def save_lanelet_route_visualization(
 
     axis = plt.gca()
 
-    for route_index, lanelet_id in enumerate(route_ids, start=1):
+    for route_index, lanelet_id in enumerate(
+        route_ids,
+        start=1,
+    ):
         lanelet = scenario.lanelet_network.find_lanelet_by_id(
             lanelet_id
         )
@@ -78,9 +88,13 @@ def save_lanelet_route_visualization(
             center_vertices[:, 0],
             center_vertices[:, 1],
             linewidth=6,
-            color="red",
+            color=route_color,
             solid_capstyle="round",
-            label="BFS route" if route_index == 1 else None,
+            label=(
+                f"{algorithm_name} route"
+                if route_index == 1
+                else None
+            ),
             zorder=30,
         )
 
@@ -97,20 +111,20 @@ def save_lanelet_route_visualization(
             textcoords="offset points",
             fontsize=9,
             fontweight="bold",
-            color="red",
+            color=route_color,
             horizontalalignment="center",
             verticalalignment="center",
             bbox={
                 "boxstyle": "round,pad=0.25",
                 "facecolor": "white",
-                "edgecolor": "red",
+                "edgecolor": route_color,
                 "alpha": 0.9,
             },
             zorder=31,
         )
 
     axis.set_title(
-        "Breadth-First Search Lanelet Route\n"
+        f"{algorithm_name} Lanelet Route\n"
         f"Scenario: {scenario.scenario_id}",
         fontsize=16,
     )
