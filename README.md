@@ -2,95 +2,143 @@
 
 ![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
 ![CommonRoad](https://img.shields.io/badge/Framework-CommonRoad-4C8BF5)
-![Status](https://img.shields.io/badge/status-in%20development-orange)
+![Tests](https://img.shields.io/badge/tests-passing-brightgreen)
+![Status](https://img.shields.io/badge/status-prototype%20complete-brightgreen)
 
-A search-based motion-planning project for autonomous road vehicles using the
-CommonRoad framework.
+A search-based planning and path-tracking project for autonomous road vehicles
+using the CommonRoad framework.
 
-The project provides a structured implementation of classical graph-search
-algorithms and motion-primitive-based planning methods. It begins with
-lanelet-level route planning and will progressively extend to collision-aware
-vehicle trajectory planning.
+The project implements a complete prototype pipeline from CommonRoad scenario
+loading and lanelet-level route search to continuous reference-path generation,
+vehicle tracking, and lightweight trajectory safety validation.
 
 ## Overview
 
 Motion planning is a central component of an autonomous-driving system.
 
-Given an initial vehicle state, a road network, surrounding obstacles, and a
-target region, the planner must find a safe and feasible route or trajectory
-from the initial state to the goal.
+Given an initial vehicle state, a road network, and a target region, a planner
+must generate a route or trajectory that guides the vehicle safely toward its
+goal.
 
-This project studies how classical search algorithms can be applied to
-CommonRoad planning problems. The planned implementations include:
+This project investigates classical graph-search methods for lanelet-level
+route planning and connects the resulting route to a simplified planning and
+control pipeline.
 
+The implemented pipeline includes:
+
+- CommonRoad scenario and planning-problem parsing;
+- lanelet-topology extraction;
+- directed lanelet-graph construction;
 - Breadth-First Search;
 - Uniform-Cost Search;
-- A* Search;
-- custom heuristic functions;
-- motion-primitive-based state expansion;
-- collision and goal checking;
-- benchmark evaluation and visualization.
+- A* Search with a goal-distance heuristic;
+- continuous reference-path generation;
+- path smoothing and geometric analysis;
+- Pure Pursuit path tracking;
+- kinematic bicycle-model simulation;
+- road-containment and approximate collision validation;
+- result visualization and animated demonstrations.
 
-## Project Objectives
-
-The main objectives are to:
-
-- load and visualize CommonRoad scenarios;
-- parse initial vehicle states, goal regions, lanelets, and obstacles;
-- construct a searchable lanelet-connectivity graph;
-- implement BFS, Uniform-Cost Search, and A* Search;
-- design and evaluate custom A* heuristic functions;
-- extend lanelet-level search to vehicle motion primitives;
-- perform collision and goal-reachability checks;
-- benchmark planning performance across multiple scenarios;
-- visualize planned routes, trajectories, and search behavior.
-
-## Planning Pipeline
+## Planning and Control Pipeline
 
 ```text
 CommonRoad Scenario
         |
         v
-Scenario and Planning-Problem Parser
+Scenario and Planning-Problem Parsing
         |
         v
-Lanelet Graph or Vehicle State Space
+Lanelet Topology Extraction
         |
         v
-BFS, Uniform-Cost Search, or A* Search
+Lanelet Graph Construction
         |
         v
-Collision and Goal Validation
+BFS / Uniform-Cost Search / A* Search
         |
         v
-Route or Trajectory Reconstruction
+Lanelet-Route Reconstruction
         |
         v
-Evaluation and Visualization
+Continuous Reference-Path Generation
+        |
+        v
+Path Smoothing, Heading, and Curvature Analysis
+        |
+        v
+Pure Pursuit Controller
+        |
+        v
+Kinematic Bicycle Model
+        |
+        v
+Trajectory Safety Validation
+        |
+        v
+Evaluation, Visualization, and Animation
 ```
 
 ## Current Status
 
-The project is currently under active development.
-
 - [x] Python 3.10 development environment
 - [x] CommonRoad installation
-- [x] Professional repository structure
+- [x] Professional Python repository structure
 - [x] Scenario loading and visualization
 - [x] Planning-problem parsing
-- [x] Lanelet-graph extraction
+- [x] Lanelet-topology extraction
+- [x] Lanelet-graph construction
 - [x] Breadth-First Search
 - [x] Uniform-Cost Search
 - [x] A* Search
-- [x] Custom heuristic functions
-- [ ] Motion-primitive integration
-- [ ] Collision checking
-- [ ] Benchmark experiments
-- [ ] Planning animation and final demonstration
+- [x] Goal-distance heuristic
+- [x] Weighted lanelet-transition costs
+- [x] Search-algorithm comparison
+- [x] Multi-scenario evaluation pipeline
+- [x] Continuous reference-path generation
+- [x] Reference-path smoothing
+- [x] Heading and curvature analysis
+- [x] Kinematic bicycle model
+- [x] Pure Pursuit path tracking
+- [x] Road-containment validation
+- [x] Approximate obstacle-clearance validation
+- [x] Tracking and safety visualizations
+- [x] Animated vehicle-tracking demonstration
+- [x] Unit and integration tests
+
+## Search Algorithms
+
+### Breadth-First Search
+
+Breadth-First Search treats every graph transition equally and finds a route
+with the minimum number of lanelet transitions.
+
+### Uniform-Cost Search
+
+Uniform-Cost Search minimizes the accumulated weighted route cost.
+
+The current transition-cost model considers:
+
+- target-lanelet centerline length;
+- lane-following transitions;
+- additional lane-change penalties.
+
+### A* Search
+
+A* combines accumulated route cost with a goal-directed heuristic:
+
+```text
+f(n) = g(n) + h(n)
+```
+
+where:
+
+- `g(n)` is the accumulated transition cost;
+- `h(n)` estimates the remaining distance to the goal;
+- `f(n)` determines the search priority.
 
 ## Search Algorithm Comparison
 
-The implemented search algorithms were evaluated on the
+The algorithms were evaluated on the
 `USA_Peach-2_1_T-1` CommonRoad scenario.
 
 | Algorithm | Lanelets | Weighted Cost | Expanded Nodes |
@@ -99,45 +147,182 @@ The implemented search algorithms were evaluated on the
 | UCS       | 10       | 136.01        | 28             |
 | A*        | 10       | 136.01        | 27             |
 
-BFS minimizes the number of graph transitions, whereas UCS and
-A* minimize the defined lanelet-level weighted cost. A* found the
-same minimum-cost route as UCS while expanding one fewer node.
+BFS minimized the number of graph transitions but returned a route with a
+higher weighted cost.
+
+UCS and A* found the same minimum-cost route. A* used its goal-distance
+heuristic to reach the solution while expanding one fewer node than UCS.
 
 ![Search algorithm comparison](results/figures/search_algorithm_comparison.png)
 
+## Continuous Reference Path
+
+The lanelet sequence returned by A* is converted into a continuous
+two-dimensional reference path.
+
+The reference-path pipeline performs:
+
+- lanelet-centerline extraction;
+- consecutive centerline concatenation;
+- duplicate-point removal;
+- lane-change transition generation;
+- approximately uniform spatial resampling;
+- path smoothing;
+- heading calculation;
+- curvature calculation.
+
+## Reference-Path Geometry
+
+| Metric | Result |
+|--------|-------:|
+| Smoothed path length | 94.17 m |
+| Maximum absolute curvature | 0.1745 1/m |
+| Estimated minimum turning radius | 5.73 m |
+
+![Smoothed reference path](results/figures/astar_smoothed_reference_path.png)
+
+The heading and curvature profiles provide geometric information required by
+the downstream tracking controller.
+
+![Path heading profile](results/figures/astar_path_heading.png)
+
+![Path curvature profile](results/figures/astar_path_curvature.png)
+
+## Pure Pursuit Path Tracking
+
+The smoothed reference path is tracked using a Pure Pursuit lateral controller
+and a proportional longitudinal-speed controller.
+
+Vehicle motion is simulated using a kinematic bicycle model.
+
+| Metric | Result |
+|--------|-------:|
+| Goal reached | Yes |
+| Mean tracking error | 0.26 m |
+| Maximum tracking error | 0.54 m |
+| Target speed | 3.0 m/s |
+| Maximum steering limit | 35 degrees |
+
+![Pure Pursuit tracking](results/figures/pure_pursuit_tracking.png)
+
+Additional tracking outputs include:
+
+- lateral tracking error over time;
+- vehicle speed over time;
+- steering angle over time.
+
+## Trajectory Safety Validation
+
+The simulated trajectory is evaluated using a lightweight validation layer.
+
+The current validation checks:
+
+- whether the simulated vehicle center remains inside the lanelet network;
+- approximate clearance to static and dynamic obstacles;
+- approximate collision overlap using conservative bounding circles.
+
+| Metric | Result |
+|--------|-------:|
+| Off-road samples | 0 |
+| Approximate collision samples | 0 |
+| Minimum obstacle clearance | 3.70 m |
+
+![Trajectory safety validation](results/figures/trajectory_safety_overview.png)
+
+The collision check is intended for lightweight validation and does not
+replace exact polygon-based collision checking.
+
+## Animated Demonstration
+
+The GIF demonstrates the complete planning and tracking pipeline.
+
+It displays:
+
+- the smoothed reference path;
+- the simulated ego vehicle;
+- vehicle orientation;
+- the driven trajectory;
+- the Pure Pursuit lookahead target;
+- current speed;
+- steering angle;
+- tracking error;
+- nearest-obstacle clearance;
+- safety status.
+
+![Pure Pursuit tracking animation](results/animations/pure_pursuit_tracking.gif)
+
+## Multi-Scenario Evaluation
+
+The evaluation pipeline automatically processes CommonRoad XML files in
+`data/scenarios`.
+
+For each scenario and search algorithm, it records:
+
+- route availability;
+- route lanelet count;
+- weighted route cost;
+- expanded nodes;
+- visited nodes;
+- search runtime.
+
+The current batch contains:
+
+- `USA_Peach-2_1_T-1`;
+- `USA_Lanker-1_1_T-1`;
+- `ZAM_Tutorial-1_1_T-1`.
+
+`USA_Peach-2_1_T-1` is the primary non-trivial evaluation scenario.
+
+`ZAM_Tutorial-1_1_T-1` is retained as an edge case in which the initial
+lanelet already intersects the goal region.
+
+Evaluation outputs:
+
+- `results/evaluation/search_algorithm_results.csv`;
+- `results/figures/expanded_nodes_by_scenario.png`;
+- `results/figures/weighted_cost_by_scenario.png`.
+
+Additional non-trivial scenarios can be added to `data/scenarios` without
+changing the evaluation code.
 
 ## Repository Structure
 
 ```text
 commonroad-search-motion-planner/
 ├── data/
-│   └── scenarios/                 # Small demonstration scenarios
-├── demo/                          # Selected GIFs and videos
-├── docs/                          # Technical documentation
-├── examples/                      # Runnable usage examples
-├── experiments/                   # Benchmark scripts
+│   └── scenarios/                         # Demonstration scenarios
+├── docs/                                  # Technical documentation
+├── examples/                              # Runnable pipeline examples
+├── experiments/                           # Experiment scripts
 ├── results/
-│   └── figures/                   # Selected plots and figures
+│   ├── animations/                        # Generated GIF demonstrations
+│   ├── evaluation/                        # CSV evaluation results
+│   └── figures/                           # Generated plots and figures
 ├── src/
 │   └── commonroad_search_planner/
-│       └── __init__.py            # Main Python package
-├── tests/                         # Unit and integration tests
+│       ├── control/                       # Vehicle model and controllers
+│       ├── evaluation/                    # Batch evaluation utilities
+│       ├── graph/                         # Lanelet graph construction
+│       ├── io/                            # Scenario and problem parsing
+│       ├── reference_path/                # Path generation and geometry
+│       ├── safety/                        # Trajectory validation
+│       ├── search/                        # BFS, UCS, and A*
+│       ├── visualization/                 # Static plots and animation
+│       └── __init__.py
+├── tests/                                 # Unit and integration tests
 ├── .gitignore
 ├── pyproject.toml
 └── README.md
 ```
 
-Additional modules will be added as the corresponding development milestones
-are implemented.
-
 ## Installation
 
 ### Prerequisites
 
-- Ubuntu or WSL2
-- Conda or Miniconda
-- Python 3.10
-- Git
+- Ubuntu or WSL2;
+- Conda or Miniconda;
+- Python 3.10;
+- Git.
 
 ### Development Setup
 
@@ -155,7 +340,7 @@ conda create -n commonroad python=3.10 -y
 conda activate commonroad
 ```
 
-Install the project and its development dependencies:
+Install the project and development dependencies:
 
 ```bash
 python -m pip install -e ".[dev]"
@@ -167,125 +352,168 @@ Verify the installation:
 python -c "import commonroad; import commonroad_search_planner"
 ```
 
-## Planned Usage
-
-The first runnable example will load and visualize a CommonRoad XML scenario.
-
-The planned command is:
+Run the quality checks:
 
 ```bash
-python examples/visualize_scenario.py \
-    --scenario data/scenarios/example.xml
+ruff check .
+pytest -q
 ```
 
-This script will be introduced in the first implementation milestone.
+## Usage
 
-## Planned Algorithms
+The following commands should be executed from the repository root.
 
-### Breadth-First Search
+### Visualize a CommonRoad scenario
 
-Breadth-First Search will serve as the first baseline. It will demonstrate:
+```bash
+MPLBACKEND=Agg python -u examples/visualize_scenario.py
+```
 
-- search-node expansion;
-- parent-node tracking;
-- goal checking;
-- route reconstruction.
+### Compare BFS and UCS
 
-### Uniform-Cost Search
+```bash
+python examples/compare_bfs_ucs.py
+```
 
-Uniform-Cost Search will account for non-uniform transition costs, such as:
+### Compare BFS, UCS, and A*
 
-- traveled distance;
-- motion duration;
-- steering effort;
-- lane-change penalties.
+```bash
+python examples/compare_bfs_ucs_astar.py
+```
 
-### A* Search
+### Generate the search comparison figure
 
-A* Search will combine accumulated path cost with a goal-directed heuristic.
+```bash
+MPLBACKEND=Agg python -u examples/visualize_search_comparison.py
+```
 
-Planned heuristic components include:
+### Run multi-scenario evaluation
 
-- Euclidean distance to the goal region;
-- orientation difference;
-- lanelet distance to the target;
-- deviation from a reference route;
-- obstacle-proximity penalties.
+```bash
+MPLBACKEND=Agg python -u examples/evaluate_search_algorithms.py
+```
 
-## Evaluation
+### Generate a continuous A* reference path
 
-The planners will be evaluated using:
+```bash
+MPLBACKEND=Agg python -u examples/generate_astar_reference_path.py
+```
 
-- planning success rate;
-- computation time;
-- number of expanded search nodes;
-- route or trajectory length;
-- minimum obstacle distance;
-- goal-reaching accuracy;
-- collision-free completion rate.
+### Analyse path heading and curvature
 
-All reported values will be generated by reproducible experiment scripts.
+```bash
+MPLBACKEND=Agg python -u examples/analyze_astar_path_geometry.py
+```
 
-## Development Roadmap
+### Run Pure Pursuit tracking
 
-### Milestone 1 — Scenario Understanding
+```bash
+MPLBACKEND=Agg python -u examples/simulate_pure_pursuit_tracking.py
+```
 
-- Load a CommonRoad XML scenario
-- Visualize the road network and obstacles
-- Extract the initial state and goal region
+### Validate trajectory safety
 
-### Milestone 2 — Lanelet-Level Search
+```bash
+MPLBACKEND=Agg python -u examples/validate_pure_pursuit_trajectory.py
+```
 
-- Construct a lanelet adjacency graph
-- Implement BFS and A*
-- Visualize the selected lanelet route
+### Generate the tracking GIF
 
-### Milestone 3 — Motion-Primitive Planning
+```bash
+MPLBACKEND=Agg python -u examples/create_pure_pursuit_animation.py
+```
 
-- Load or define vehicle motion primitives
-- Expand vehicle states
-- Reconstruct continuous trajectories
+## Testing
 
-### Milestone 4 — Safety and Evaluation
+Run all unit and integration tests:
 
-- Add collision checking
-- Add road-boundary and goal checks
-- Run benchmark experiments
+```bash
+pytest -q
+```
 
-### Milestone 5 — Portfolio Release
+Run static code checks:
 
-- Produce demonstration GIFs
-- Document experimental results
-- Add continuous integration
-- Publish the first stable release
+```bash
+ruff check .
+```
+
+Only format files related to the current change. Avoid formatting the whole
+repository unintentionally.
+
+Example:
+
+```bash
+ruff format \
+  src/commonroad_search_planner/control \
+  tests/test_vehicle_tracking.py
+```
+
+## Current Limitations
+
+- Route search operates at the lanelet level.
+- Dynamic obstacles are not included in the search cost.
+- The planner does not perform online dynamic replanning.
+- Reference-path smoothing is geometric and does not explicitly optimize
+  comfort or vehicle-dynamics constraints.
+- Pure Pursuit is a path-tracking controller and does not perform obstacle
+  avoidance.
+- Collision validation uses conservative bounding-circle approximations.
+- The kinematic bicycle model does not represent tire forces, vehicle roll, or
+  high-speed dynamics.
+- Detailed planning and tracking results are currently demonstrated on one
+  primary non-trivial scenario.
+- The multi-scenario dataset will be expanded in a future evaluation update.
+
+## Future Development
+
+Potential extensions include:
+
+- exact polygon-based collision checking;
+- curvature-aware speed planning;
+- dynamic-obstacle prediction;
+- online route and trajectory replanning;
+- model predictive control;
+- motion-primitive-based state-space search;
+- larger CommonRoad benchmark evaluation;
+- automated continuous integration;
+- integration with CommonRoad Drivability Checker;
+- integration with CARLA or ROS 2.
 
 ## Data
 
 Large CommonRoad datasets are not stored in this repository.
 
-Only small scenarios required for testing and demonstration will be included.
+Only small scenarios required for testing and demonstration are included.
 External datasets must be obtained from their official sources and remain
 subject to their original licenses and terms of use.
 
 ## Personal Contributions
 
-The planned personal contributions of this project include:
+The project includes independent implementations and integration of:
 
-- independent implementations of BFS, Uniform-Cost Search, and A*;
-- custom heuristic and cost-function design;
+- BFS, Uniform-Cost Search, and A*;
+- custom route-cost and heuristic functions;
 - lanelet-graph construction;
-- benchmark and evaluation pipelines;
+- continuous reference-path generation;
+- path smoothing and geometric analysis;
+- kinematic bicycle simulation;
+- Pure Pursuit tracking;
+- lightweight trajectory safety validation;
+- evaluation pipelines;
 - result visualization;
-- automated tests and technical documentation.
+- automated tests;
+- technical documentation.
 
 ## Acknowledgements
 
 This project uses CommonRoad-IO for scenario representation, file input/output,
 and visualization.
 
-The overall search-planning workflow is inspired by the official CommonRoad
-motion-planning tutorials. Third-party software remains subject to its original
-license.
+The project structure and planning workflow are inspired by the official
+CommonRoad documentation and tutorials.
+
+Third-party software and scenario data remain subject to their original
+licenses and terms of use.
 
 - CommonRoad: https://commonroad.in.tum.de/
 - CommonRoad-IO: https://github.com/CommonRoad/commonroad-io
