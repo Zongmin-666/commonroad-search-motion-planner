@@ -1,7 +1,10 @@
 scenario_id,scenario_file,algorithm,route_found,lanelet_count,weighted_cost,expanded_nodes,visited_nodes,runtime_ms
-USA_Peach-2_1_T-1,USA_Peach-2_1_T-1.xml,BFS,True,10,142.098121,26,28,0.023300
-USA_Peach-2_1_T-1,USA_Peach-2_1_T-1.xml,UCS,True,10,136.007433,28,29,0.034200
-USA_Peach-2_1_T-1,USA_Peach-2_1_T-1.xml,A*,True,10,136.007433,27,29,0.041200
-ZAM_Tutorial-1_1_T-1,ZAM_Tutorial-1_1_T-1.xml,BFS,True,1,0.000000,1,1,0.007500
-ZAM_Tutorial-1_1_T-1,ZAM_Tutorial-1_1_T-1.xml,UCS,True,1,0.000000,1,1,0.004900
-ZAM_Tutorial-1_1_T-1,ZAM_Tutorial-1_1_T-1.xml,A*,True,1,0.000000,1,1,0.005300
+USA_Lanker-1_1_T-1,USA_Lanker-1_1_T-1.xml,BFS,True,3,30.441588,7,9,0.016800
+USA_Lanker-1_1_T-1,USA_Lanker-1_1_T-1.xml,UCS,True,3,30.441588,5,7,0.014200
+USA_Lanker-1_1_T-1,USA_Lanker-1_1_T-1.xml,A*,True,3,30.441588,3,7,0.025200
+USA_Peach-2_1_T-1,USA_Peach-2_1_T-1.xml,BFS,True,10,142.098121,26,28,0.019800
+USA_Peach-2_1_T-1,USA_Peach-2_1_T-1.xml,UCS,True,10,136.007433,28,29,0.033800
+USA_Peach-2_1_T-1,USA_Peach-2_1_T-1.xml,A*,True,10,136.007433,27,29,0.038900
+ZAM_Tutorial-1_1_T-1,ZAM_Tutorial-1_1_T-1.xml,BFS,True,1,0.000000,1,1,0.008600
+ZAM_Tutorial-1_1_T-1,ZAM_Tutorial-1_1_T-1.xml,UCS,True,1,0.000000,1,1,0.005600
+ZAM_Tutorial-1_1_T-1,ZAM_Tutorial-1_1_T-1.xml,A*,True,1,0.000000,1,1,0.006200
